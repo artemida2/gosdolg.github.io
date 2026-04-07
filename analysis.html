@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Что такое государственный долг и почему это важно — World Debt Tracker</title>
+  <meta name="description" content="Полный разбор: что такое государственный долг, как он считается, почему растёт и чем грозит. Аналитика, история, примеры — всё о госдолге простым языком." />
+  <meta name="keywords" content="государственный долг, госдолг, что такое долг, дефицит бюджета, ВВП, макроэкономика, долг США, мировой долг, МВФ" />
+  <meta property="og:title" content="Что такое государственный долг — разбор от World Debt Tracker" />
+  <meta property="og:description" content="Почему страны берут в долг, кто им даёт деньги и что будет, если перестать платить. Лонгрид с данными и инфографикой." />
+  <meta property="og:type" content="article" />
+  <meta name="robots" content="index, follow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0e1420;
+      --surface2: #141c2e;
+      --border: rgba(255,255,255,0.06);
+      --accent: #00e5ff;
+      --accent2: #ff4b6e;
+      --accent3: #f5c518;
+      --text: #e8edf5;
+      --muted: #6b7a99;
+      --green: #00c897;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    .z1 { position: relative; z-index: 1; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+      background: none;
+      border: none;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      background: rgba(8,12,20,0.98);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 99;
+      padding: 24px;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* PROGRESS BAR */
+    #progressBar {
+      position: fixed;
+      top: 64px; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 101;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* PAGE */
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .article-hero {
+      padding: 120px 0 56px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 32px;
+      width: fit-content;
+    }
+
+    .article-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(30px, 6vw, 68px);
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      max-width: 900px;
+    }
+
+    .article-subtitle {
+      font-size: clamp(15px, 2vw, 19px);
+      color: var(--muted);
+      max-width: 640px;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .article-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta-dot {
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--border);
+      display: inline-block;
+    }
+
+    /* LIVE DEBT BAR */
+    .live-debt-bar {
+      background: linear-gradient(135deg, rgba(0,229,255,0.08) 0%, rgba(255,75,110,0.05) 100%);
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .live-debt-bar::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .ldb-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .ldb-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(20px, 4vw, 42px);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .ldb-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ldb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,75,110,0.12);
+      border: 1px solid rgba(255,75,110,0.3);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--accent2);
+      margin-top: 10px;
+    }
+
+    .live-dot-sm {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 6px var(--accent2);
+      animation: pulse 1.5s infinite;
+      display: inline-block;
+    }
+
+    /* TICKER */
+    .mini-ticker {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      padding: 10px 0;
+      margin: 40px 0;
+    }
+
+    .mini-ticker-inner {
+      display: flex;
+      gap: 48px;
+      animation: ticker 22s linear infinite;
+      white-space: nowrap;
+    }
+
+    .mini-ticker-inner:hover { animation-play-state: paused; }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .tick-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tick-val { color: var(--accent2); }
+
+    /* LAYOUT */
+    .article-layout {
+      display: grid;
+      grid-template-columns: 1fr 268px;
+      gap: 56px;
+      align-items: start;
+      padding-bottom: 80px;
+    }
+
+    /* TOC */
+    .toc {
+      position: sticky;
+      top: 88px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .toc-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+      line-height: 1.4;
+      border-left: 2px solid transparent;
+    }
+
+    .toc-list a:hover { color: var(--text); background: var(--surface2); }
+    .toc-list a.toc-active { color: var(--accent); background: rgba(0,229,255,0.06); border-left-color: var(--accent); }
+
+    .toc-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    .share-btns { display: flex; gap: 8px; }
+
+    .share-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: block;
+    }
+
+    .share-btn:hover { border-color: rgba(0,229,255,0.3); color: var(--accent); }
+
+    /* ARTICLE */
+    .article-body { min-width: 0; }
+
+    .article-section {
+      margin-bottom: 60px;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .article-section.visible { opacity: 1; transform: translateY(0); }
+
+    .section-anchor { scroll-margin-top: 88px; }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(22px, 3vw, 34px);
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      line-height: 1.15;
+    }
+
+    .section-h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(16px, 2vw, 20px);
+      letter-spacing: -0.3px;
+      margin-bottom: 10px;
+      margin-top: 28px;
+    }
+
+    .prose {
+      font-size: 16px;
+      line-height: 1.8;
+      color: #c0c9da;
+    }
+
+    .prose + .prose { margin-top: 14px; }
+    .prose strong { color: var(--text); font-weight: 600; }
+
+    /* CALLOUTS */
+    .callout {
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin: 22px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .callout::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+
+    .callout-info { background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15); }
+    .callout-info::before { background: var(--accent); }
+    .callout-warn { background: rgba(245,197,24,0.06); border: 1px solid rgba(245,197,24,0.2); }
+    .callout-warn::before { background: var(--accent3); }
+    .callout-danger { background: rgba(255,75,110,0.06); border: 1px solid rgba(255,75,110,0.2); }
+    .callout-danger::before { background: var(--accent2); }
+
+    .callout-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .callout-info .callout-label { color: var(--accent); }
+    .callout-warn .callout-label { color: var(--accent3); }
+    .callout-danger .callout-label { color: var(--accent2); }
+    .callout .prose { font-size: 14px; }
+
+    /* STATS */
+    .stat-highlight {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      margin: 24px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+    }
+
+    .sh-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .sh-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .sh-sub { font-size: 12px; color: var(--muted); }
+
+    /* TIMELINE */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+      margin: 20px 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 6px; top: 8px; bottom: 8px;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .timeline-item { position: relative; margin-bottom: 24px; }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -25px;
+      top: 6px;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(0,229,255,0.5);
+    }
+
+    .timeline-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .timeline-text { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .timeline-text strong { color: var(--text); }
+
+    /* TABLE */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 22px 0;
+      font-size: 14px;
+    }
+
+    .compare-table th {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .compare-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      color: #c0c9da;
+      vertical-align: middle;
+    }
+
+    .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .td-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-red { background: rgba(255,75,110,0.15); color: var(--accent2); }
+    .badge-yellow { background: rgba(245,197,24,0.15); color: var(--accent3); }
+    .badge-green { background: rgba(0,200,151,0.15); color: var(--green); }
+
+    /* CHART */
+    .chart-embed {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      margin: 24px 0;
+    }
+
+    .chart-embed-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .chart-embed-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+    /* QUIZ */
+    .quiz-card {
+      background: linear-gradient(135deg, rgba(0,229,255,0.06) 0%, rgba(255,75,110,0.04) 100%);
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 18px;
+      padding: 28px;
+      margin: 28px 0;
+    }
+
+    .quiz-question {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+    .quiz-opt {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    .quiz-opt:hover { border-color: rgba(0,229,255,0.3); color: var(--accent); }
+    .quiz-opt.correct { border-color: var(--green); background: rgba(0,200,151,0.1); color: var(--green); cursor: default; }
+    .quiz-opt.wrong { border-color: var(--accent2); background: rgba(255,75,110,0.1); color: var(--accent2); cursor: default; }
+
+    .quiz-result {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .quiz-result.show { display: block; }
+    .quiz-result.ok { background: rgba(0,200,151,0.1); border: 1px solid rgba(0,200,151,0.3); color: var(--green); }
+    .quiz-result.fail { background: rgba(255,75,110,0.1); border: 1px solid rgba(255,75,110,0.3); color: var(--accent2); }
+
+    /* MYTHS */
+    .myth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .myth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+
+    .myth-card:hover { border-color: rgba(0,229,255,0.2); transform: translateY(-2px); }
+
+    .myth-icon { font-size: 26px; margin-bottom: 10px; }
+
+    .myth-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .myth-label.red { color: var(--accent2); }
+    .myth-label.green { color: var(--green); }
+
+    .myth-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .myth-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* NAV CTA */
+    .nav-cta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 48px;
+    }
+
+    .nav-cta {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.3s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-cta:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-2px); }
+
+    .nav-cta-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav-cta-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .nav-cta-arrow { font-size: 18px; color: var(--accent); margin-top: 6px; }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 48px 24px;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 48px;
+    }
+
+    .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .footer-desc { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 280px; }
+
+    .footer-heading {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 28px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ABOUT BOX */
+    .about-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      max-width: 800px;
+      margin-bottom: 80px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #080c14;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover { background: #33eaff; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,229,255,0.3); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: rgba(0,229,255,0.3); }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .toc { display: none; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .stat-highlight { grid-template-columns: 1fr 1fr; }
+      .nav-cta-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .article-layout { gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-dot"></div>
+      World Debt Tracker
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Главная</a></li>
+      <li><a href="calculator.html">Калькулятор</a></li>
+      <li><a href="analysis.html" class="active">Аналитика</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🌍 Главная</a>
+  <a href="calculator.html">🧮 Калькулятор</a>
+  <a href="analysis.html">📊 Аналитика</a>
+</div>
+
+<div id="progressBar"></div>
+
+<div class="z1">
+
+<!-- HERO -->
+<section class="page-wrap">
+  <div class="article-hero">
+    <div class="hero-badge">📖 Лонгрид · ~8 мин чтения</div>
+    <h1 class="article-title">
+      Государственный долг: <span style="color:var(--accent)">что это, почему растёт</span> и чем грозит всем нам
+    </h1>
+    <p class="article-subtitle">
+      Разбираем главный экономический феномен нашего времени: от первых государственных облигаций до долга в $100 000 миллиардов.
+    </p>
+    <div class="article-meta">
+      <span>📅 Обновлено: 2025</span>
+      <span class="meta-dot"></span>
+      <span>📚 World Bank, IMF</span>
+      <span class="meta-dot"></span>
+      <span>✍️ World Debt Tracker</span>
+    </div>
+  </div>
+
+  <!-- LIVE COUNTER -->
+  <div class="live-debt-bar">
+    <div class="ldb-label">🔴 Мировой госдолг прямо сейчас</div>
+    <div class="ldb-value" id="liveDebt">$100.000 трлн</div>
+    <div class="ldb-sub">Совокупный долг всех правительств мира (оценка IMF / World Bank)</div>
+    <div class="ldb-badge">
+      <span class="live-dot-sm"></span>
+      +$<span id="perSecDisplay">174 000</span> каждую секунду
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="mini-ticker z1">
+  <div class="mini-ticker-inner">
+    <span class="tick-item">🇺🇸 США <span class="tick-val">$36.2T</span></span>
+    <span class="tick-item">🇯🇵 Япония <span class="tick-val">$9.5T · 261% ВВП</span></span>
+    <span class="tick-item">🇨🇳 Китай <span class="tick-val">$16.4T</span></span>
+    <span class="tick-item">🇬🇧 Великобритания <span class="tick-val">$3.5T</span></span>
+    <span class="tick-item">🇫🇷 Франция <span class="tick-val">$3.3T · 111% ВВП</span></span>
+    <span class="tick-item">🇩🇪 Германия <span class="tick-val">$2.9T · 63% ВВП</span></span>
+    <span class="tick-item">🇮🇹 Италия <span class="tick-val">$2.9T · 145% ВВП</span></span>
+    <span class="tick-item">🇧🇷 Бразилия <span class="tick-val">$1.9T</span></span>
+    <span class="tick-item">🇮🇳 Индия <span class="tick-val">$3.4T</span></span>
+    <span class="tick-item">🇷🇺 Россия <span class="tick-val">$366B · 21% ВВП</span></span>
+    <!-- duplicate -->
+    <span class="tick-item">🇺🇸 США <span class="tick-val">$36.2T</span></span>
+    <span class="tick-item">🇯🇵 Япония <span class="tick-val">$9.5T · 261% ВВП</span></span>
+    <span class="tick-item">🇨🇳 Китай <span class="tick-val">$16.4T</span></span>
+    <span class="tick-item">🇬🇧 Великобритания <span class="tick-val">$3.5T</span></span>
+    <span class="tick-item">🇫🇷 Франция <span class="tick-val">$3.3T · 111% ВВП</span></span>
+    <span class="tick-item">🇩🇪 Германия <span class="tick-val">$2.9T · 63% ВВП</span></span>
+    <span class="tick-item">🇮🇹 Италия <span class="tick-val">$2.9T · 145% ВВП</span></span>
+    <span class="tick-item">🇧🇷 Бразилия <span class="tick-val">$1.9T</span></span>
+    <span class="tick-item">🇮🇳 Индия <span class="tick-val">$3.4T</span></span>
+    <span class="tick-item">🇷🇺 Россия <span class="tick-val">$366B · 21% ВВП</span></span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<section class="page-wrap">
+  <div class="article-layout">
+
+    <!-- ARTICLE BODY -->
+    <div class="article-body">
+
+      <!-- S1 -->
+      <div class="article-section section-anchor" id="s1">
+        <div class="section-num">01 / Основы</div>
+        <h2 class="section-h2">Что такое государственный долг?</h2>
+        <p class="prose">Государственный долг — это совокупность всех финансовых обязательств правительства перед кредиторами. Проще говоря: когда государство тратит больше, чем собирает налогов, оно занимает недостающее. Год за годом эти заимствования накапливаются, образуя то, что мы называем государственным долгом.</p>
+        <p class="prose">Важно понимать разницу между двумя ключевыми понятиями. <strong>Дефицит бюджета</strong> — это разница между доходами и расходами за один конкретный год. <strong>Государственный долг</strong> — накопленная сумма всех прошлых дефицитов за всю историю страны. Аналогия с личными финансами: дефицит — это когда вы потратили в этом месяце на 500 рублей больше, чем заработали. Долг — это всё, что висит на вашей кредитной карте и кредите в сумме.</p>
+
+        <div class="callout callout-info">
+          <div class="callout-label">💡 Ключевое определение</div>
+          <p class="prose">Государственный долг принято измерять не в абсолютных числах, а <strong>в процентах от ВВП</strong>. Долг в $1 трлн — это катастрофа для маленькой экономики и вполне управляемо для крупной страны. Именно показатель «Долг / ВВП» является мировым стандартом для сравнения.</p>
+        </div>
+
+        <h3 class="section-h3">Откуда берутся деньги</h3>
+        <p class="prose">Государства занимают деньги главным образом через <strong>выпуск облигаций</strong> — ценных бумаг, которые правительство продаёт инвесторам. Через определённый срок государство возвращает вложенную сумму с процентами. Покупателями становятся пенсионные фонды, банки, иностранные центральные банки и частные инвесторы.</p>
+        <p class="prose">Облигации США (Treasury bonds) считаются самым надёжным активом в мире — их держат центральные банки десятков стран в качестве валютных резервов. Это и есть главный парадокс: страна с крупнейшим в мире долгом выпускает самые востребованные долговые бумаги на планете.</p>
+
+        <div class="stat-highlight">
+          <div>
+            <div class="sh-label">Мировой госдолг</div>
+            <div class="sh-value">$100T+</div>
+            <div class="sh-sub">все страны суммарно</div>
+          </div>
+          <div>
+            <div class="sh-label">Долг США</div>
+            <div class="sh-value">$36T</div>
+            <div class="sh-sub">крупнейший в мире</div>
+          </div>
+          <div>
+            <div class="sh-label">Рекорд долг/ВВП</div>
+            <div class="sh-value" style="color:var(--accent2)">261%</div>
+            <div class="sh-sub">Япония — мировой рекорд</div>
+          </div>
+          <div>
+            <div class="sh-label">Порог МВФ</div>
+            <div class="sh-value" style="color:var(--accent3)">60%</div>
+            <div class="sh-sub">ориентир для развитых стран</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S2 -->
+      <div class="article-section section-anchor" id="s2">
+        <div class="section-num">02 / История</div>
+        <h2 class="section-h2">Как долг стал нормой: краткая история</h2>
+        <p class="prose">Государственный долг существует столько же, сколько само государство. Но только в XX веке он превратился в фундаментальный инструмент управления экономикой — из признака слабости в стандартную практику любого правительства.</p>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-year">1694</div>
+            <div class="timeline-text">Основан Банк Англии — первый систематический механизм государственных заимствований. <strong>Великобритания выпускает облигации для финансирования войны с Францией</strong>, задавая шаблон для всей современной фискальной системы.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1790</div>
+            <div class="timeline-text">Александр Гамильтон объединяет долги американских штатов в единый федеральный долг. <strong>Государственный долг становится инструментом строительства нации</strong>, а не символом несостоятельности.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1930-е</div>
+            <div class="timeline-text">Великая депрессия. Кейнс формулирует: <strong>государство должно занимать и тратить в кризис</strong>, стимулируя спрос. Это навсегда меняет отношение к государственному долгу в мировой экономической политике.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1939–1945</div>
+            <div class="timeline-text">Вторая мировая война. Долг США вырастает с 40% до <strong>120% ВВП</strong> — рекорд, превзойдённый лишь в 2020 году. Военные расходы требуют масштабных заимствований у всех участников конфликта.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1971</div>
+            <div class="timeline-text">Никсон отменяет привязку доллара к золоту. <strong>Эра плавающих курсов</strong> открывает правительствам возможность наращивать долг в национальной валюте без жёстких ограничений золотого стандарта.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2008–2009</div>
+            <div class="timeline-text">Мировой финансовый кризис. Правительства спасают банки и стимулируют экономику: <strong>глобальный госдолг за 5 лет вырастает на $25 трлн</strong>.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2020</div>
+            <div class="timeline-text">Пандемия COVID-19. Беспрецедентные пакеты экономической помощи: США, ЕС, Китай и другие страны <strong>добавляют $20+ трлн к мировому долгу за один год</strong>.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2025</div>
+            <div class="timeline-text">Мировой госдолг превышает <strong>$100 трлн</strong>. Высокие процентные ставки делают обслуживание долга крупнейшей статьёй расходов многих правительств планеты.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ 1 -->
+      <div class="quiz-card z1" id="quiz1">
+        <div class="quiz-question">🧠 У какой страны самый высокий долг в % от ВВП?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQuiz(this,false,'quiz1')">🇺🇸 США — 122%</button>
+          <button class="quiz-opt" onclick="answerQuiz(this,false,'quiz1')">🇬🇷 Греция — 174%</button>
+          <button class="quiz-opt" onclick="answerQuiz(this,true,'quiz1')">🇯🇵 Япония — 261%</button>
+          <button class="quiz-opt" onclick="answerQuiz(this,false,'quiz1')">🇮🇹 Италия — 145%</button>
+        </div>
+        <div class="quiz-result ok" id="quiz1-ok">✅ Верно! Япония — мировой рекордсмен. При этом страна не испытывает проблем с заимствованиями: более 90% долга принадлежит японским гражданам и Банку Японии, а не иностранным кредиторам.</div>
+        <div class="quiz-result fail" id="quiz1-fail">❌ Правильный ответ — Япония с более чем 261% ВВП. Это возможно потому, что почти весь японский долг держат внутренние инвесторы — риск дефолта минимален.</div>
+      </div>
+
+      <!-- S3 -->
+      <div class="article-section section-anchor" id="s3">
+        <div class="section-num">03 / Механика</div>
+        <h2 class="section-h2">Почему долг постоянно растёт?</h2>
+        <p class="prose">Существует несколько структурных причин, из-за которых государственный долг большинства стран имеет устойчивую тенденцию к росту. Лишь немногим правительствам удаётся его существенно сократить — и обычно это достигается ценой значительных политических и социальных усилий.</p>
+
+        <h3 class="section-h3">1. Политический цикл</h3>
+        <p class="prose">Политики выигрывают выборы, обещая увеличить расходы — строить дороги, платить пенсии, финансировать армию. Но повышать налоги или сокращать программы — верный путь к поражению. Возникает системная асимметрия: <strong>расходовать политически выгодно, экономить — нет</strong>. Долг становится способом отложить непопулярные решения на будущее — на следующее правительство.</p>
+
+        <h3 class="section-h3">2. Демографический кризис</h3>
+        <p class="prose">Развитые страны стареют. Доля пожилого населения растёт — вместе с расходами на пенсии, здравоохранение, уход. При этом работающих граждан, платящих налоги, становится относительно меньше. Этот структурный дисбаланс неизбежно увеличивает дефицит бюджета, который накапливается в виде долга.</p>
+
+        <h3 class="section-h3">3. Эффект снежного кома</h3>
+        <p class="prose">Самый коварный механизм. Долг порождает расходы на обслуживание — проценты. Если ставки высокие, а рост экономики низкий, правительству приходится снова занимать, чтобы заплатить проценты по старым займам. <strong>Долг буквально кормит сам себя.</strong></p>
+
+        <div class="callout callout-warn">
+          <div class="callout-label">⚠️ Ключевое правило</div>
+          <p class="prose">Если номинальная процентная ставка по долгу превышает темп роста ВВП (r > g), долг будет расти быстрее экономики и без первичного профицита бюджета станет неуправляемым. Именно это происходило в Греции до кризиса 2010 года.</p>
+        </div>
+
+        <h3 class="section-h3">4. Кризисы и войны</h3>
+        <p class="prose">Каждый крупный кризис требует экстренных расходов. Государства не могут ждать, пока вырастут налоги, и занимают. После кризиса долг обычно не возвращается к докризисному уровню: расходы, введённые «временно», как правило, становятся постоянными.</p>
+
+        <div class="chart-embed">
+          <div class="chart-embed-title">Динамика долга / ВВП, ведущие экономики (2000–2024)</div>
+          <div class="chart-embed-sub">Источник: World Bank, IMF. Выделены кризисы 2008–09 и пандемия 2020.</div>
+          <canvas id="growthChart" height="280"></canvas>
+        </div>
+      </div>
+
+      <!-- S4 -->
+      <div class="article-section section-anchor" id="s4">
+        <div class="section-num">04 / Сравнение</div>
+        <h2 class="section-h2">Мировая таблица: кто сколько должен</h2>
+        <p class="prose">Сравнение ключевых экономик мира по показателю «долг / ВВП» на основе данных World Bank и IMF. Цветовая кодировка: <span style="color:var(--accent2);font-weight:600">красный</span> — критически высокий уровень (&gt;100%), <span style="color:var(--accent3);font-weight:600">жёлтый</span> — повышенный риск (60–100%), <span style="color:var(--green);font-weight:600">зелёный</span> — умеренный.</p>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Страна</th>
+              <th>Долг / ВВП</th>
+              <th>Абс. долг</th>
+              <th>Оценка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>🇯🇵 Япония</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent2)">261%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$9.5 трлн</td>
+              <td><span class="td-badge badge-red">Критич.</span></td>
+            </tr>
+            <tr>
+              <td>🇬🇷 Греция</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent2)">174%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$395 млрд</td>
+              <td><span class="td-badge badge-red">Критич.</span></td>
+            </tr>
+            <tr>
+              <td>🇮🇹 Италия</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent2)">145%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$2.9 трлн</td>
+              <td><span class="td-badge badge-red">Высокий</span></td>
+            </tr>
+            <tr>
+              <td>🇺🇸 США</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent3)">122%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$36.2 трлн</td>
+              <td><span class="td-badge badge-yellow">Повыш.</span></td>
+            </tr>
+            <tr>
+              <td>🇫🇷 Франция</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent3)">111%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$3.3 трлн</td>
+              <td><span class="td-badge badge-yellow">Повыш.</span></td>
+            </tr>
+            <tr>
+              <td>🇨🇳 Китай</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--accent3)">87%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$16.4 трлн</td>
+              <td><span class="td-badge badge-yellow">Умерен.</span></td>
+            </tr>
+            <tr>
+              <td>🇩🇪 Германия</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--green)">63%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$2.9 трлн</td>
+              <td><span class="td-badge badge-green">Норма</span></td>
+            </tr>
+            <tr>
+              <td>🇷🇺 Россия</td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--green)">21%</span></td>
+              <td style="font-family:'JetBrains Mono',monospace">$366 млрд</td>
+              <td><span class="td-badge badge-green">Низкий</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-info">
+          <div class="callout-label">📌 Важный контекст</div>
+          <p class="prose">Низкий долг сам по себе не всегда означает здоровую экономику. Страны с ограниченным доступом к рынкам капитала часто имеют низкий долг просто потому, что им сложно занимать, а не потому что они экономически дисциплинированы. Японский же долг в 261%, несмотря на рекорд, остаётся управляемым — более 90% принадлежат японским резидентам и Банку Японии.</p>
+        </div>
+      </div>
+
+      <!-- S5 -->
+      <div class="article-section section-anchor" id="s5">
+        <div class="section-num">05 / Последствия</div>
+        <h2 class="section-h2">Чем грозит высокий госдолг?</h2>
+        <p class="prose">«Ну и что?» — спросите вы. Государство — это же не человек, оно не умрёт от долгов. В каком-то смысле да, но последствия высокого долга вполне реальны и влияют на жизнь каждого гражданина.</p>
+
+        <h3 class="section-h3">Вытеснение частных инвестиций</h3>
+        <p class="prose">Когда государство активно занимает деньги на рынке, оно конкурирует с бизнесом за капитал. Это толкает процентные ставки вверх и удорожает кредиты для компаний и граждан. Меньше инвестиций в бизнес — медленнее растёт экономика. Экономисты называют это <strong>эффектом вытеснения (crowding out)</strong>.</p>
+
+        <h3 class="section-h3">Рост налогов и сокращение услуг</h3>
+        <p class="prose">Обслуживание долга стоит денег. Чем больше бюджет уходит на проценты, тем меньше остаётся на образование, медицину, инфраструктуру. В итоге правительство вынуждено либо <strong>повышать налоги</strong>, либо <strong>урезать расходы</strong> — оба варианта болезненны для населения.</p>
+
+        <div class="callout callout-danger">
+          <div class="callout-label">🚨 Критический сигнал</div>
+          <p class="prose">В США в 2024 году расходы на обслуживание государственного долга впервые <strong>превысили расходы на оборону</strong> — около $1 трлн в год только на проценты. Для сравнения: эта сумма сопоставима с бюджетом на образование всей страны.</p>
+        </div>
+
+        <h3 class="section-h3">Инфляция и девальвация</h3>
+        <p class="prose">В крайнем случае, когда долг номинирован в национальной валюте, правительство может «напечатать» деньги для его погашения. Исторически это приводит к высокой инфляции, которая обесценивает сбережения граждан. Германия 1923 года, Зимбабве 2008-го, Венесуэла 2010-х — крайние примеры такого сценария.</p>
+
+        <h3 class="section-h3">Долговой кризис и дефолт</h3>
+        <p class="prose">Если страна теряет доверие инвесторов, ставки по новым займам резко растут — и обслуживание долга становится невозможным. Возникает дефолт. Последствия — обрушение валюты, банкротство банков, социальные потрясения. Греция 2010–2015 и Аргентина (неоднократно) — наглядные примеры того, как долговой кризис разрушает экономику и жизни людей.</p>
+      </div>
+
+      <!-- QUIZ 2 -->
+      <div class="quiz-card z1" id="quiz2">
+        <div class="quiz-question">🧠 Что происходит, когда страна объявляет дефолт?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQuiz(this,false,'quiz2')">Долг автоматически списывается, страна начинает с нуля</button>
+          <button class="quiz-opt" onclick="answerQuiz(this,true,'quiz2')">Страна теряет доступ к рынкам капитала, валюта падает, начинаются переговоры с кредиторами</button>
+          <button class="quiz-opt" onclick="answerQuiz(this,false,'quiz2')">МВФ немедленно выплачивает весь долг за страну</button>
+          <button class="quiz-opt" onclick="answerQuiz(this,false,'quiz2')">Ничего особенного — это просто техническая процедура</button>
+        </div>
+        <div class="quiz-result ok" id="quiz2-ok">✅ Верно! Дефолт — это серьёзный кризис. Доступ к международным займам закрывается на годы, валюта обесценивается, начинаются болезненные переговоры о реструктуризации долга с кредиторами и МВФ.</div>
+        <div class="quiz-result fail" id="quiz2-fail">❌ Дефолт — это серьёзно. Страна теряет возможность занимать, её валюта и экономика падают. Долг не списывается — его приходится долго реструктурировать через сложные переговоры.</div>
+      </div>
+
+      <!-- S6 -->
+      <div class="article-section section-anchor" id="s6">
+        <div class="section-num">06 / Мифы</div>
+        <h2 class="section-h2">Главные мифы о государственном долге</h2>
+        <p class="prose">Вокруг госдолга существует множество распространённых заблуждений. Разберём самые живучие из них.</p>
+
+        <div class="myth-grid">
+          <div class="myth-card">
+            <div class="myth-icon">❌</div>
+            <div class="myth-label red">Миф</div>
+            <div class="myth-title">«Долг нужно обязательно погасить»</div>
+            <div class="myth-text">Большинство стран никогда не гасит долг полностью. Они рефинансируют его — берут новые займы, чтобы погасить старые. Главное, чтобы долг рос медленнее экономики.</div>
+          </div>
+          <div class="myth-card">
+            <div class="myth-icon">❌</div>
+            <div class="myth-label red">Миф</div>
+            <div class="myth-title">«Долг — это долг перед иностранцами»</div>
+            <div class="myth-text">Значительная часть долга большинства стран — внутренняя. В США 70%+ держат американские инвесторы и Федрезерв. В Японии — почти 90% внутри страны. Это принципиально другой профиль риска.</div>
+          </div>
+          <div class="myth-card">
+            <div class="myth-icon">❌</div>
+            <div class="myth-label red">Миф</div>
+            <div class="myth-title">«Долг — это всегда плохо»</div>
+            <div class="myth-text">Не обязательно. В период рецессии государственные займы могут спасти миллионы рабочих мест. Послевоенный долг США финансировал «золотой век» — десятилетия роста 4–5% в год.</div>
+          </div>
+          <div class="myth-card">
+            <div class="myth-icon">✅</div>
+            <div class="myth-label green">Факт</div>
+            <div class="myth-title">«Высокий долг — реальный риск в кризис»</div>
+            <div class="myth-text">Когда ставки растут или инвесторы теряют доверие — долговая нагрузка резко возрастает. Страны с высоким долгом имеют меньше пространства для манёвра в следующий кризис.</div>
+          </div>
+          <div class="myth-card">
+            <div class="myth-icon">✅</div>
+            <div class="myth-label green">Факт</div>
+            <div class="myth-title">«Валюта займа имеет ключевое значение»</div>
+            <div class="myth-text">Страны, занимающие в собственной валюте (США, Япония, Великобритания), имеют принципиально другие риски, чем те, кто берёт долларовые кредиты. Вторые не могут просто «напечатать» доллары.</div>
+          </div>
+          <div class="myth-card">
+            <div class="myth-icon">✅</div>
+            <div class="myth-label green">Факт</div>
+            <div class="myth-title">«Нет «правильного» уровня долга»</div>
+            <div class="myth-text">Один и тот же уровень долга может быть устойчивым для одной страны и катастрофическим для другой. Зависит от структуры экономики, валюты, доверия рынков и темпов роста.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S7 -->
+      <div class="article-section section-anchor" id="s7">
+        <div class="section-num">07 / Будущее</div>
+        <h2 class="section-h2">Что будет дальше: сценарии для мирового долга</h2>
+        <p class="prose">Экономисты выделяют несколько возможных траекторий для мирового госдолга в ближайшие десятилетия. Каждый имеет разные последствия для граждан, инвесторов и будущих поколений.</p>
+
+        <h3 class="section-h3">Сценарий 1: Постепенная консолидация</h3>
+        <p class="prose">Правительства медленно снижают дефициты, опираясь на рост экономики и умеренную инфляцию. Долг стабилизируется на текущих уровнях. Этот сценарий требует политической воли и отсутствия крупных кризисов — исторически это удаётся редко, но прецеденты существуют (Канада в 1990-е, Бельгия в 2000-е).</p>
+
+        <h3 class="section-h3">Сценарий 2: Финансовые репрессии</h3>
+        <p class="prose">Государства намеренно удерживают ставки ниже инфляции, фактически «проедая» долг. Сбережения граждан обесцениваются медленно, но верно. Именно так большинство стран избавилось от военных долгов в 1945–1970-е годы — метод незаметный, но эффективный.</p>
+
+        <h3 class="section-h3">Сценарий 3: Долговая спираль</h3>
+        <p class="prose">Если ставки остаются высокими, а рост замедляется из-за демографии и деглобализации, долг начинает расти быстрее ВВП. Рынки могут потребовать всё более высокие ставки, запуская порочный круг. Наиболее уязвимые страны окажутся перед выбором: болезненная реструктуризация или дефолт.</p>
+
+        <div class="callout callout-info">
+          <div class="callout-label">🔭 Прогноз МВФ</div>
+          <p class="prose">По оценкам Международного валютного фонда, при текущих траекториях <strong>мировой госдолг к 2030 году может достичь $130 трлн</strong>, а соотношение долг / мировой ВВП приблизится к 100%. Это ставит перед правительствами вопрос о необходимости структурных реформ пенсионных и социальных систем.</p>
+        </div>
+
+        <p class="prose">Главный вывод прост: госдолг — не абстрактная бухгалтерская цифра. За ней стоят решения о том, кто платит налоги, какие услуги получит следующее поколение и насколько устойчива финансовая система в следующий кризис. <strong>Следить за этими цифрами — значит понимать, куда движется мир.</strong></p>
+
+        <div class="nav-cta-grid">
+          <a href="index.html" class="nav-cta">
+            <div class="nav-cta-label">← Назад</div>
+            <div class="nav-cta-title">Главная — живые счётчики долга по странам</div>
+            <div class="nav-cta-arrow">→</div>
+          </a>
+          <a href="calculator.html" class="nav-cta">
+            <div class="nav-cta-label">Интерактив →</div>
+            <div class="nav-cta-title">Калькулятор — сколько должен лично ты?</div>
+            <div class="nav-cta-arrow">→</div>
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /article-body -->
+
+    <!-- TOC -->
+    <aside class="toc">
+      <div class="toc-title">Содержание</div>
+      <ul class="toc-list">
+        <li><a href="#s1" class="toc-link">01. Что такое госдолг</a></li>
+        <li><a href="#s2" class="toc-link">02. История долга</a></li>
+        <li><a href="#s3" class="toc-link">03. Почему растёт</a></li>
+        <li><a href="#s4" class="toc-link">04. Мировая таблица</a></li>
+        <li><a href="#s5" class="toc-link">05. Последствия</a></li>
+        <li><a href="#s6" class="toc-link">06. Мифы</a></li>
+        <li><a href="#s7" class="toc-link">07. Будущее</a></li>
+      </ul>
+
+      <div class="toc-divider"></div>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Поделиться</div>
+      <div class="share-btns">
+        <a class="share-btn" id="shareVK" href="#" target="_blank" rel="noopener">VK</a>
+        <a class="share-btn" id="shareTG" href="#" target="_blank" rel="noopener">TG</a>
+        <a class="share-btn" id="shareTW" href="#" target="_blank" rel="noopener">X</a>
+      </div>
+
+      <div class="toc-divider"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Источники данных</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.9;">
+        World Bank Open Data<br>
+        IMF World Economic Outlook<br>
+        OECD Statistics<br>
+        U.S. Treasury Dept.
+      </div>
+    </aside>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page-wrap z1" id="about">
+  <div class="about-box">
+    <div class="section-num">О проекте</div>
+    <h2 class="section-h2" style="font-size:clamp(18px,3vw,26px);margin-bottom:14px;">World Debt Tracker</h2>
+    <p class="prose">Мы создали этот ресурс, чтобы сделать данные о государственном долге доступными и понятными для всех. Все данные берутся из открытых источников: Всемирного банка (api.worldbank.org), МВФ и национальных казначейств. Счётчики используют последние доступные годовые данные и рассчитывают динамику на основе средних темпов роста долга.</p>
+    <p class="prose" style="margin-top:12px;">Проект некоммерческий, создан в образовательных целях. Данные обновляются по мере публикации Всемирным банком (обычно с задержкой 1–2 года от отчётного периода).</p>
+    <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="index.html" class="btn-primary">🌍 Открыть трекер</a>
+      <a href="calculator.html" class="btn-secondary">🧮 Калькулятор</a>
+    </div>
+  </div>
+</section>
+
+</div><!-- /z1 -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand"><span style="color:var(--accent)">World</span> Debt Tracker</div>
+      <p class="footer-desc">Открытые данные о государственном долге стран мира. Источник: World Bank API, IMF. Создан в образовательных целях.</p>
+    </div>
+    <div>
+      <div class="footer-heading">Навигация</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Главная</a></li>
+        <li><a href="calculator.html">Калькулятор</a></li>
+        <li><a href="analysis.html">Аналитика</a></li>
+        <li><a href="#about">О проекте</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Правовое</div>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Политика конфиденциальности</a></li>
+        <li><a href="#">Об источниках данных</a></li>
+        <li><a href="#">Контакты</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 World Debt Tracker. Все данные из открытых источников.</span>
+    <span>World Bank · IMF · OECD</span>
+  </div>
+</footer>
+
+<script>
+// ============================================
+// READING PROGRESS
+// ============================================
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrollTop = doc.scrollTop || document.body.scrollTop;
+  const scrollHeight = doc.scrollHeight - doc.clientHeight;
+  const pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}, { passive: true });
+
+// ============================================
+// HAMBURGER
+// ============================================
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+
+// ============================================
+// LIVE WORLD DEBT COUNTER
+// ============================================
+(function () {
+  const BASE = 100_000_000_000_000; // $100T
+  const PER_SEC = 174_603;          // ~$5.5T/year
+  const startTime = Date.now();
+
+  function fmt(n) {
+    const t = (n / 1e12).toFixed(4);
+    return '$' + t + ' трлн';
+  }
+
+  function tick() {
+    const elapsed = (Date.now() - startTime) / 1000;
+    const val = BASE + PER_SEC * elapsed;
+    const el = document.getElementById('liveDebt');
+    if (el) el.textContent = fmt(val);
+  }
+
+  tick();
+  setInterval(tick, 200);
+
+  const ps = document.getElementById('perSecDisplay');
+  if (ps) ps.textContent = Math.round(PER_SEC).toLocaleString('ru-RU');
+})();
+
+// ============================================
+// SCROLL REVEAL
+// ============================================
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.07 });
+
+document.querySelectorAll('.article-section').forEach(el => revealObs.observe(el));
+
+// ============================================
+// TOC ACTIVE HIGHLIGHT
+// ============================================
+const tocLinks = document.querySelectorAll('.toc-link');
+const sectionIds = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
+
+function updateToc() {
+  let active = sectionIds[0];
+  sectionIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 130) active = id;
+  });
+  tocLinks.forEach(a => {
+    a.classList.toggle('toc-active', a.getAttribute('href') === '#' + active);
+  });
+}
+
+window.addEventListener('scroll', updateToc, { passive: true });
+updateToc();
+
+// ============================================
+// SHARE BUTTONS
+// ============================================
+const url = encodeURIComponent(window.location.href);
+const title = encodeURIComponent('Государственный долг: что это и почему важно — World Debt Tracker');
+document.getElementById('shareVK').href = `https://vk.com/share.php?url=${url}&title=${title}`;
+document.getElementById('shareTG').href = `https://t.me/share/url?url=${url}&text=${title}`;
+document.getElementById('shareTW').href = `https://twitter.com/intent/tweet?url=${url}&text=${title}`;
+
+// ============================================
+// QUIZ
+// ============================================
+function answerQuiz(btn, correct, quizId) {
+  const quiz = document.getElementById(quizId);
+  const opts = quiz.querySelectorAll('.quiz-opt');
+
+  opts.forEach(o => { o.disabled = true; });
+  btn.classList.add(correct ? 'correct' : 'wrong');
+
+  if (!correct) {
+    opts.forEach(o => {
+      const fn = o.getAttribute('onclick') || '';
+      if (fn.includes('true')) o.classList.add('correct');
+    });
+  }
+
+  document.getElementById(quizId + (correct ? '-ok' : '-fail')).classList.add('show');
+}
+
+// ============================================
+// GROWTH CHART
+// ============================================
+(function () {
+  const ctx = document.getElementById('growthChart');
+  if (!ctx) return;
+
+  const years = ['2000', '2004', '2008', '2012', '2016', '2020', '2022', '2024'];
+
+  new Chart(ctx.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [
+        {
+          label: '🇺🇸 США',
+          data: [56, 62, 73, 103, 107, 135, 124, 122],
+          borderColor: 'rgba(0,229,255,0.9)',
+          borderWidth: 2.5,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#00e5ff',
+          fill: false,
+        },
+        {
+          label: '🇯🇵 Япония',
+          data: [134, 165, 172, 214, 232, 254, 261, 261],
+          borderColor: 'rgba(255,75,110,0.9)',
+          borderWidth: 2.5,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#ff4b6e',
+          fill: false,
+        },
+        {
+          label: '🇩🇪 Германия',
+          data: [59, 67, 67, 82, 69, 72, 67, 63],
+          borderColor: 'rgba(245,197,24,0.9)',
+          borderWidth: 2.5,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#f5c518',
+          fill: false,
+        },
+        {
+          label: '🇨🇳 Китай',
+          data: [22, 26, 27, 34, 44, 71, 78, 87],
+          borderColor: 'rgba(0,200,151,0.9)',
+          borderWidth: 2.5,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#00c897',
+          fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          display: true,
+          labels: {
+            color: '#6b7a99',
+            font: { size: 12, family: 'Manrope' },
+            boxWidth: 14,
+            padding: 14,
+          }
+        },
+        tooltip: {
+          backgroundColor: '#141c2e',
+          borderColor: 'rgba(0,229,255,0.3)',
+          borderWidth: 1,
+          titleColor: '#e8edf5',
+          bodyColor: '#6b7a99',
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}% ВВП`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#6b7a99', font: { size: 11 } },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        },
+        y: {
+          ticks: {
+            color: '#6b7a99',
+            font: { size: 11 },
+            callback: v => v + '%'
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

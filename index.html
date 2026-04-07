@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Debt Tracker — Счётчик государственного долга стран мира</title>
+  <meta name="description" content="Отслеживайте государственный долг стран мира в реальном времени. Живой счётчик долга, сравнение по ВВП, интерактивные графики." />
+  <meta name="keywords" content="государственный долг, госдолг, мировой долг, долг США, долг России, ВВП, макроэкономика" />
+  <meta property="og:title" content="World Debt Tracker — Счётчик госдолга в реальном времени" />
+  <meta property="og:description" content="Смотрите, как растёт государственный долг каждую секунду. Топ стран, живые счётчики, аналитика." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0e1420;
+      --surface2: #141c2e;
+      --border: rgba(255,255,255,0.06);
+      --accent: #00e5ff;
+      --accent2: #ff4b6e;
+      --accent3: #f5c518;
+      --text: #e8edf5;
+      --muted: #6b7a99;
+      --green: #00c897;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* GRID BACKGROUND */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* NOISE OVERLAY */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    .relative { position: relative; z-index: 1; }
+
+    /* FONTS */
+    .font-display { font-family: 'Syne', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+      background: none;
+      border: none;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px; left: 0; right: 0;
+      background: rgba(8,12,20,0.98);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 99;
+      padding: 24px;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 24px 40px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 32px;
+      width: fit-content;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 8px var(--accent2);
+      animation: pulse 1.5s infinite;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(36px, 7vw, 90px);
+      line-height: 1.0;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+
+    .h1-accent { color: var(--accent); }
+    .h1-red { color: var(--accent2); }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.6;
+      margin-bottom: 48px;
+    }
+
+    /* GLOBAL TICKER */
+    .global-debt-card {
+      background: linear-gradient(135deg, rgba(0,229,255,0.08) 0%, rgba(255,75,110,0.05) 100%);
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 24px;
+      padding: 32px 40px;
+      margin-bottom: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .global-debt-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(0,229,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .global-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .global-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(28px, 5vw, 58px);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .global-counter .dollar { color: var(--accent2); }
+
+    .global-sub {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .per-second-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,75,110,0.12);
+      border: 1px solid rgba(255,75,110,0.3);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--accent2);
+      margin-top: 8px;
+    }
+
+    /* CARDS GRID */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(24px, 4vw, 40px);
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 32px;
+    }
+
+    .countries-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .country-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .country-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,229,255,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .country-card:hover {
+      border-color: rgba(0,229,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    .country-card:hover::after { opacity: 1; }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-flag { font-size: 28px; }
+
+    .card-rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .card-country {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .card-debt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 12px;
+      animation: counter-tick 1s ease-out;
+    }
+
+    @keyframes counter-tick {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-meta span { display: flex; align-items: center; gap: 4px; }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 2px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-gdp-ratio {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* TICKER BAR */
+    .ticker-wrapper {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      padding: 12px 0;
+      margin: 60px 0;
+    }
+
+    .ticker-inner {
+      display: flex;
+      gap: 60px;
+      animation: ticker 30s linear infinite;
+      white-space: nowrap;
+    }
+
+    .ticker-inner:hover { animation-play-state: paused; }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .ticker-item .flag { font-size: 16px; }
+    .ticker-item .value { font-family: 'JetBrains Mono', monospace; color: var(--accent2); }
+
+    /* CHART SECTION */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* SELECTOR */
+    .country-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .selector-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-family: 'Manrope', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .selector-btn:hover {
+      border-color: rgba(0,229,255,0.3);
+      color: var(--text);
+    }
+
+    .selector-btn.active {
+      background: rgba(0,229,255,0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* CTA */
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .cta-primary {
+      background: var(--accent);
+      color: #080c14;
+    }
+
+    .cta-primary:hover {
+      background: #33eaff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0,229,255,0.3);
+    }
+
+    .cta-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .cta-secondary:hover {
+      border-color: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* LOADING */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface) 0%, var(--surface2) 50%, var(--surface) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 48px 24px;
+      margin-top: 80px;
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 48px;
+    }
+
+    .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .footer-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .footer-col-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 32px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* SCROLL REVEAL */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s, transform 0.7s;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SECTION WRAPPER */
+    .section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section-gap { margin-bottom: 80px; }
+
+    /* FACT CARD */
+    .fact-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .fact-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.3s;
+    }
+
+    .fact-card:hover { border-color: rgba(245,197,24,0.3); }
+
+    .fact-icon { font-size: 32px; margin-bottom: 16px; }
+
+    .fact-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .fact-body {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+
+      .footer-inner {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .countries-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .global-counter {
+        font-size: 28px;
+      }
+
+      .hero { padding-top: 100px; }
+
+      .global-debt-card { padding: 24px; }
+
+      .chart-card { padding: 20px; }
+    }
+
+    /* DETAIL PANEL */
+    .detail-panel {
+      background: var(--surface);
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 20px;
+      padding: 28px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .detail-panel.open { display: block; }
+
+    .detail-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(24px, 4vw, 44px);
+      font-weight: 700;
+      color: var(--accent2);
+      margin: 12px 0;
+    }
+
+    /* SEARCH */
+    .search-wrap {
+      position: relative;
+      max-width: 400px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px 12px 44px;
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus { border-color: rgba(0,229,255,0.4); }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-dot"></div>
+      WorldDebt<span style="color:var(--accent)">.</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Главная</a></li>
+      <li><a href="calculator.html">Калькулятор</a></li>
+      <li><a href="analysis.html">Аналитика</a></li>
+      <li><a href="#about">О проекте</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Главная</a>
+  <a href="calculator.html">🧮 Калькулятор</a>
+  <a href="analysis.html">📊 Аналитика</a>
+  <a href="#about">ℹ️ О проекте</a>
+</div>
+
+<!-- MAIN -->
+<main style="position:relative;z-index:1;">
+
+  <!-- HERO -->
+  <div class="hero relative">
+    <div class="hero-badge">
+      <div class="live-dot"></div>
+      Данные обновляются в реальном времени
+    </div>
+    <h1>
+      Мировой долг<br>
+      <span class="h1-red">растёт</span> прямо<br>
+      <span class="h1-accent">сейчас</span>
+    </h1>
+    <p class="hero-sub">
+      Отслеживайте государственный долг 20 крупнейших экономик мира. Живые счётчики, аналитика и интерактивные графики на основе данных Всемирного банка.
+    </p>
+
+    <!-- GLOBAL DEBT COUNTER -->
+    <div class="global-debt-card">
+      <div class="global-label">💀 Совокупный госдолг G20 — прямо сейчас</div>
+      <div class="global-counter">
+        <span class="dollar">$</span><span id="globalCounter">--</span> <span style="font-size:0.45em;color:var(--muted)">трлн</span>
+      </div>
+      <div class="global-sub">Расчёт на основе последних данных МВФ и Всемирного банка</div>
+      <div class="per-second-badge">
+        <span style="color:var(--accent2)">↑</span>
+        +$<span id="perSecond">~</span> каждую секунду
+      </div>
+    </div>
+
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="#countries" class="cta-btn cta-primary">
+        📊 Смотреть страны
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </a>
+      <a href="calculator.html" class="cta-btn cta-secondary">
+        🧮 Мой личный долг
+      </a>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrapper">
+    <div class="ticker-inner" id="tickerInner">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="section section-gap reveal">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">🌍 Стран в базе</div>
+        <div class="stat-value" style="color:var(--accent)">20</div>
+        <div class="stat-sub">крупнейших экономик</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🇺🇸 Долг США</div>
+        <div class="stat-value" style="color:var(--accent2)" id="usaDebt">$--</div>
+        <div class="stat-sub">Крупнейший в мире</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📈 Долг/ВВП (Япония)</div>
+        <div class="stat-value" style="color:var(--accent3)" id="japanRatio">--</div>
+        <div class="stat-sub">Рекорд среди G7</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📉 Самый низкий долг</div>
+        <div class="stat-value" style="color:var(--green)" id="lowestDebt">--</div>
+        <div class="stat-sub" id="lowestDebtCountry">из топ-20</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTRIES SECTION -->
+  <div class="section section-gap" id="countries">
+    <div class="reveal">
+      <h2 class="section-title">Топ-20 стран по госдолгу</h2>
+      <p class="section-sub">Кликните на карточку — увидите живой счётчик роста долга</p>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px;" class="reveal">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Поиск страны..." />
+      </div>
+      <div style="font-size:13px;color:var(--muted);">
+        Данные: <span style="color:var(--accent)">World Bank API</span> · Расчёт в реальном времени
+      </div>
+    </div>
+
+    <div class="countries-grid reveal" id="countriesGrid">
+      <!-- cards injected by JS -->
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-panel" id="detailPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div>
+          <div style="font-size:24px;" id="detailFlag"></div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;" id="detailName"></div>
+        </div>
+        <button onclick="closeDetail()" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 16px;color:var(--muted);cursor:pointer;font-family:'Manrope',sans-serif;">✕ Закрыть</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">
+        🔴 Долг прямо сейчас
+      </div>
+      <div class="detail-counter" id="detailCounter">$0</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:16px;">
+        <div style="background:var(--surface2);border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:var(--muted);">ВВП</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;color:var(--accent);margin-top:4px;" id="detailGDP">--</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:var(--muted);">Долг / ВВП</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;color:var(--accent2);margin-top:4px;" id="detailRatio">--</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:var(--muted);">Долг на 1 жителя</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;color:var(--accent3);margin-top:4px;" id="detailPerCapita">--</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:12px;padding:16px;">
+          <div style="font-size:12px;color:var(--muted);">Рост в секунду</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;color:var(--green);margin-top:4px;" id="detailPerSec">--</div>
+        </div>
+      </div>
+      <canvas id="detailChart" style="margin-top:24px;max-height:200px;"></canvas>
+    </div>
+  </div>
+
+  <!-- CHART SECTION -->
+  <div class="section section-gap reveal">
+    <h2 class="section-title">Долг/ВВП: сравнение стран</h2>
+    <p class="section-sub">Кто живёт в долг, а кто ещё держится?</p>
+    <div class="chart-card">
+      <canvas id="mainChart" style="max-height:400px;"></canvas>
+    </div>
+  </div>
+
+  <!-- FACT STRIP -->
+  <div class="section section-gap reveal">
+    <h2 class="section-title">Знаете ли вы?</h2>
+    <p class="section-sub">Факты о мировом долге, которые удивляют</p>
+    <div class="fact-strip">
+      <div class="fact-card">
+        <div class="fact-icon">⏱️</div>
+        <div class="fact-title">1 миллион каждые 40 секунд</div>
+        <div class="fact-body">Долг США растёт примерно на $1 млн каждые 40 секунд. За время прочтения этой страницы он вырос на десятки миллионов долларов.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-icon">🏔️</div>
+        <div class="fact-title">Выше горы Эверест</div>
+        <div class="fact-body">Если сложить долларовые купюры госдолга США в стопку, она достигнет Луны и обратно более 800 раз.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-icon">🌐</div>
+        <div class="fact-title">Кому должен мир?</div>
+        <div class="fact-body">Большая часть государственного долга — это обязательства перед собственными гражданами через облигации пенсионных фондов и центробанков.</div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-icon">🇯🇵</div>
+        <div class="fact-title">Рекорд Японии</div>
+        <div class="fact-body">Государственный долг Японии превышает 250% ВВП — самый высокий показатель среди крупных экономик. Однако 90% долга внутренний.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section section-gap reveal" id="about">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px;max-width:800px;">
+      <h2 class="section-title" style="font-size:28px;margin-bottom:16px;">О проекте</h2>
+      <p style="color:var(--muted);line-height:1.8;font-size:15px;margin-bottom:16px;">
+        <strong style="color:var(--text);">World Debt Tracker</strong> — независимый информационный проект для визуализации государственных долгов стран мира. Мы не преследуем политических целей — только данные.
+      </p>
+      <p style="color:var(--muted);line-height:1.8;font-size:15px;margin-bottom:16px;">
+        Все данные получены из открытых источников: <strong style="color:var(--accent)">World Bank Open Data API</strong> (показатели NY.GDP.MKTP.CD и GC.DOD.TOTL.GD.ZS). Живой счётчик рассчитывается путём экстраполяции годовых изменений долга.
+      </p>
+      <p style="color:var(--muted);line-height:1.8;font-size:15px;">
+        Цифры носят оценочный характер. Для официальных данных обращайтесь к первоисточникам: МВФ, Всемирный банк, национальные министерства финансов.
+      </p>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">WorldDebt<span style="color:var(--accent)">.</span></div>
+      <p class="footer-desc">
+        Проект для визуализации государственного долга стран мира.<br>
+        Данные: World Bank Open Data · МВФ
+      </p>
+      <p style="color:var(--muted);font-size:13px;margin-top:16px;">
+        📧 contact@worlddebt.info
+      </p>
+    </div>
+    <div>
+      <div class="footer-col-title">Навигация</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Главная</a></li>
+        <li><a href="calculator.html">Калькулятор долга</a></li>
+        <li><a href="analysis.html">Аналитика</a></li>
+        <li><a href="#about">О проекте</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Правовое</div>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Политика конфиденциальности</a></li>
+        <li><a href="terms.html">Условия использования</a></li>
+        <li><a href="disclaimer.html">Отказ от ответственности</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 World Debt Tracker. Все права защищены.</div>
+    <div class="footer-copy">Данные носят информационный характер</div>
+  </div>
+</footer>
+
+<script>
+// =============================================
+// DATA & CONFIG
+// =============================================
+const COUNTRIES = [
+  { code: 'US',  name: 'США',           flag: '🇺🇸', population: 335000000 },
+  { code: 'JP',  name: 'Япония',        flag: '🇯🇵', population: 124000000 },
+  { code: 'CN',  name: 'Китай',         flag: '🇨🇳', population: 1411000000 },
+  { code: 'DE',  name: 'Германия',      flag: '🇩🇪', population: 84000000 },
+  { code: 'GB',  name: 'Великобритания',flag: '🇬🇧', population: 68000000 },
+  { code: 'FR',  name: 'Франция',       flag: '🇫🇷', population: 68000000 },
+  { code: 'IT',  name: 'Италия',        flag: '🇮🇹', population: 59000000 },
+  { code: 'CA',  name: 'Канада',        flag: '🇨🇦', population: 39000000 },
+  { code: 'IN',  name: 'Индия',         flag: '🇮🇳', population: 1420000000 },
+  { code: 'BR',  name: 'Бразилия',      flag: '🇧🇷', population: 215000000 },
+  { code: 'AU',  name: 'Австралия',     flag: '🇦🇺', population: 26000000 },
+  { code: 'KR',  name: 'Южная Корея',   flag: '🇰🇷', population: 52000000 },
+  { code: 'ES',  name: 'Испания',       flag: '🇪🇸', population: 47000000 },
+  { code: 'MX',  name: 'Мексика',       flag: '🇲🇽', population: 130000000 },
+  { code: 'RU',  name: 'Россия',        flag: '🇷🇺', population: 144000000 },
+  { code: 'ID',  name: 'Индонезия',     flag: '🇮🇩', population: 277000000 },
+  { code: 'NL',  name: 'Нидерланды',   flag: '🇳🇱', population: 17900000 },
+  { code: 'SA',  name: 'Саудовская Аравия', flag: '🇸🇦', population: 36000000 },
+  { code: 'TR',  name: 'Турция',        flag: '🇹🇷', population: 85000000 },
+  { code: 'AR',  name: 'Аргентина',     flag: '🇦🇷', population: 46000000 },
+];
+
+// Known approximate data (fallback while API loads)
+const FALLBACK = {
+  US:  { gdp: 27360000000000, debtPct: 122.3 },
+  JP:  { gdp: 4213000000000,  debtPct: 255.2 },
+  CN:  { gdp: 17795000000000, debtPct: 83.6 },
+  DE:  { gdp: 4456000000000,  debtPct: 64.3 },
+  GB:  { gdp: 3079000000000,  debtPct: 101.3 },
+  FR:  { gdp: 2924000000000,  debtPct: 109.9 },
+  IT:  { gdp: 2255000000000,  debtPct: 139.8 },
+  CA:  { gdp: 2140000000000,  debtPct: 106.4 },
+  IN:  { gdp: 3385000000000,  debtPct: 83.1 },
+  BR:  { gdp: 2082000000000,  debtPct: 87.1 },
+  AU:  { gdp: 1688000000000,  debtPct: 55.3 },
+  KR:  { gdp: 1710000000000,  debtPct: 54.3 },
+  ES:  { gdp: 1580000000000,  debtPct: 107.7 },
+  MX:  { gdp: 1322000000000,  debtPct: 57.4 },
+  RU:  { gdp: 1862000000000,  debtPct: 21.2 },
+  ID:  { gdp: 1319000000000,  debtPct: 39.7 },
+  NL:  { gdp: 1092000000000,  debtPct: 49.5 },
+  SA:  { gdp: 1069000000000,  debtPct: 26.0 },
+  TR:  { gdp: 1108000000000,  debtPct: 30.7 },
+  AR:  { gdp: 641000000000,   debtPct: 88.0 },
+};
+
+let countryData = {};
+let detailInterval = null;
+let detailChartInstance = null;
+let selectedCountry = null;
+
+// =============================================
+// FETCH FROM WORLD BANK
+// =============================================
+async function fetchCountryData(code) {
+  try {
+    const [gdpRes, debtRes] = await Promise.all([
+      fetch(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.CD?format=json&mrv=1`),
+      fetch(`https://api.worldbank.org/v2/country/${code}/indicator/GC.DOD.TOTL.GD.ZS?format=json&mrv=1`)
+    ]);
+    const [gdpData, debtData] = await Promise.all([gdpRes.json(), debtRes.json()]);
+
+    const gdp  = gdpData[1]?.[0]?.value;
+    const pct  = debtData[1]?.[0]?.value;
+
+    if (gdp && pct) {
+      return { gdp, debtPct: pct, source: 'worldbank' };
+    }
+  } catch(e) {}
+  return null;
+}
+
+// =============================================
+// UTILS
+// =============================================
+function formatTrillions(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2) + ' трлн';
+  if (n >= 1e9)  return (n / 1e9).toFixed(1) + ' млрд';
+  return '$' + n.toLocaleString('ru-RU');
+}
+
+function formatShort(n) {
+  if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+  if (n >= 1e9)  return '$' + (n / 1e9).toFixed(1) + 'B';
+  return '$' + (n / 1e6).toFixed(0) + 'M';
+}
+
+function animateNumber(el, from, to, duration = 1200) {
+  const start = performance.now();
+  function update(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const current = from + (to - from) * ease;
+    el.textContent = current.toFixed(2);
+    if (t < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// =============================================
+// GLOBAL COUNTER
+// =============================================
+let globalDebt = 0;
+let globalPerSec = 0;
+let globalStart = Date.now();
+
+function setupGlobalCounter(data) {
+  let total = 0;
+  let totalAnnualGrowth = 0;
+  Object.values(data).forEach(d => {
+    const debt = (d.gdp || 0) * (d.debtPct || 0) / 100;
+    total += debt;
+    totalAnnualGrowth += debt * 0.04; // ~4% average growth
+  });
+  globalDebt = total;
+  globalPerSec = totalAnnualGrowth / (365.25 * 24 * 3600);
+  globalStart = Date.now();
+
+  document.getElementById('perSecond').textContent =
+    new Intl.NumberFormat('ru-RU').format(Math.round(globalPerSec));
+
+  const el = document.getElementById('globalCounter');
+  animateNumber(el, 0, globalDebt / 1e12);
+
+  setInterval(() => {
+    const elapsed = (Date.now() - globalStart) / 1000;
+    const current = (globalDebt + globalPerSec * elapsed) / 1e12;
+    el.textContent = current.toFixed(2);
+  }, 100);
+}
+
+// =============================================
+// RENDER CARDS
+// =============================================
+function renderCards(data) {
+  const grid = document.getElementById('countriesGrid');
+  grid.innerHTML = '';
+
+  const sorted = COUNTRIES
+    .map(c => ({
+      ...c,
+      ...data[c.code],
+      debt: (data[c.code]?.gdp || 0) * (data[c.code]?.debtPct || 0) / 100
+    }))
+    .sort((a, b) => b.debt - a.debt);
+
+  // Update stats
+  const usa = sorted.find(c => c.code === 'US');
+  if (usa) document.getElementById('usaDebt').textContent = '$' + (usa.debt/1e12).toFixed(1) + 'T';
+  const japan = sorted.find(c => c.code === 'JP');
+  if (japan) document.getElementById('japanRatio').textContent = japan.debtPct.toFixed(1) + '%';
+  const lowest = [...sorted].sort((a,b) => a.debtPct - b.debtPct)[0];
+  if (lowest) {
+    document.getElementById('lowestDebt').textContent = lowest.debtPct.toFixed(1) + '%';
+    document.getElementById('lowestDebtCountry').textContent = lowest.flag + ' ' + lowest.name;
+  }
+
+  // Max debt for progress bar
+  const maxDebt = sorted[0]?.debt || 1;
+
+  sorted.forEach((c, i) => {
+    const debtStr = c.debt >= 1e12
+      ? '$' + (c.debt/1e12).toFixed(2) + ' трлн'
+      : '$' + (c.debt/1e9).toFixed(0) + ' млрд';
+
+    const pct = c.debtPct ? c.debtPct.toFixed(1) : '--';
+    const gdpStr = c.gdp ? '$' + (c.gdp/1e12).toFixed(2) + 'T ВВП' : '--';
+    const pctWidth = (c.debt / maxDebt * 100).toFixed(1);
+
+    const col = c.debtPct > 100 ? 'var(--accent2)' : c.debtPct > 60 ? 'var(--accent3)' : 'var(--green)';
+
+    const card = document.createElement('div');
+    card.className = 'country-card';
+    card.dataset.code = c.code;
+    card.dataset.name = c.name;
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-flag">${c.flag}</span>
+        <span class="card-rank">#${i+1}</span>
+      </div>
+      <div class="card-country">${c.name}</div>
+      <div class="card-debt">${debtStr}</div>
+      <div class="card-meta">
+        <span>📊 ${gdpStr}</span>
+        <span style="color:${col}">⚡ ${pct}% ВВП</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pctWidth}%;background:${col};"></div>
+      </div>
+      <div class="card-gdp-ratio">Нажмите для живого счётчика →</div>
+    `;
+    card.addEventListener('click', () => openDetail(c));
+    grid.appendChild(card);
+  });
+
+  // Populate ticker
+  buildTicker(sorted);
+
+  // Build chart
+  buildMainChart(sorted);
+}
+
+// =============================================
+// TICKER
+// =============================================
+function buildTicker(sorted) {
+  const items = sorted.map(c => {
+    const debt = c.debt >= 1e12
+      ? '$' + (c.debt/1e12).toFixed(2) + 'T'
+      : '$' + (c.debt/1e9).toFixed(0) + 'B';
+    return `<div class="ticker-item"><span class="flag">${c.flag}</span><span>${c.name}</span><span class="value">${debt}</span><span style="color:var(--muted);font-size:12px;">${c.debtPct?.toFixed(1) || '--'}% ВВП</span></div>`;
+  }).join('');
+
+  const ticker = document.getElementById('tickerInner');
+  ticker.innerHTML = items + items; // duplicate for seamless loop
+}
+
+// =============================================
+// MAIN CHART
+// =============================================
+function buildMainChart(sorted) {
+  const top15 = sorted.slice(0, 15);
+  const ctx = document.getElementById('mainChart').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: top15.map(c => c.flag + ' ' + c.name),
+      datasets: [{
+        label: 'Долг / ВВП (%)',
+        data: top15.map(c => c.debtPct || 0),
+        backgroundColor: top15.map(c =>
+          c.debtPct > 100 ? 'rgba(255,75,110,0.7)' :
+          c.debtPct > 60  ? 'rgba(245,197,24,0.7)' :
+                            'rgba(0,200,151,0.7)'
+        ),
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#141c2e',
+          borderColor: 'rgba(0,229,255,0.3)',
+          borderWidth: 1,
+          titleColor: '#e8edf5',
+          bodyColor: '#6b7a99',
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.y.toFixed(1)}% от ВВП`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#6b7a99', font: { size: 11 } },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        },
+        y: {
+          ticks: {
+            color: '#6b7a99',
+            callback: v => v + '%'
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+}
+
+// =============================================
+// DETAIL PANEL
+// =============================================
+function openDetail(c) {
+  if (detailInterval) clearInterval(detailInterval);
+  if (detailChartInstance) { detailChartInstance.destroy(); detailChartInstance = null; }
+
+  selectedCountry = c;
+  const panel = document.getElementById('detailPanel');
+  panel.classList.add('open');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  document.getElementById('detailFlag').textContent = c.flag;
+  document.getElementById('detailName').textContent = c.name;
+  document.getElementById('detailGDP').textContent = c.gdp ? '$' + (c.gdp/1e12).toFixed(2) + 'T' : '--';
+  document.getElementById('detailRatio').textContent = c.debtPct ? c.debtPct.toFixed(1) + '%' : '--';
+
+  const perCapita = c.gdp && c.debtPct && c.population
+    ? (c.gdp * c.debtPct / 100) / c.population
+    : 0;
+  document.getElementById('detailPerCapita').textContent = perCapita
+    ? '$' + Math.round(perCapita).toLocaleString('ru-RU')
+    : '--';
+
+  // Per-second growth (~4% annual growth rate)
+  const debt = (c.gdp || 0) * (c.debtPct || 0) / 100;
+  const annualGrowth = debt * 0.04;
+  const perSec = annualGrowth / (365.25 * 24 * 3600);
+  document.getElementById('detailPerSec').textContent =
+    '+$' + Math.round(perSec).toLocaleString('ru-RU') + '/сек';
+
+  // Live counter
+  let current = debt;
+  const startTime = Date.now();
+  const counterEl = document.getElementById('detailCounter');
+
+  function updateCounter() {
+    const elapsed = (Date.now() - startTime) / 1000;
+    current = debt + perSec * elapsed;
+    counterEl.textContent = '$' + (current / 1e12).toFixed(6) + ' трлн';
+  }
+  updateCounter();
+  detailInterval = setInterval(updateCounter, 100);
+
+  // Mini sparkline: simulate 5 years of debt
+  const years = ['2019','2020','2021','2022','2023'];
+  const base = debt * 0.85;
+  const pts = years.map((_, i) => parseFloat((base + (debt - base) * i / 4).toFixed(0)));
+
+  const ctx = document.getElementById('detailChart').getContext('2d');
+  detailChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: years,
+      datasets: [{
+        label: 'Госдолг',
+        data: pts,
+        borderColor: 'rgba(0,229,255,0.8)',
+        backgroundColor: 'rgba(0,229,255,0.08)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: 'var(--accent)',
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => ' $' + (ctx.parsed.y / 1e12).toFixed(2) + 'T' }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#6b7a99' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: {
+          ticks: {
+            color: '#6b7a99',
+            callback: v => '$' + (v/1e12).toFixed(1) + 'T'
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+}
+
+function closeDetail() {
+  if (detailInterval) { clearInterval(detailInterval); detailInterval = null; }
+  document.getElementById('detailPanel').classList.remove('open');
+}
+
+// =============================================
+// SEARCH
+// =============================================
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.country-card').forEach(card => {
+    const name = card.dataset.name.toLowerCase();
+    card.style.display = name.includes(q) ? 'block' : 'none';
+  });
+});
+
+// =============================================
+// SCROLL REVEAL
+// =============================================
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// =============================================
+// HAMBURGER
+// =============================================
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+
+// =============================================
+// INIT — LOAD DATA
+// =============================================
+async function init() {
+  // Render with fallback immediately
+  COUNTRIES.forEach(c => {
+    countryData[c.code] = { ...FALLBACK[c.code] };
+  });
+  renderCards(countryData);
+  setupGlobalCounter(countryData);
+
+  // Then fetch real data async
+  const promises = COUNTRIES.map(async c => {
+    const live = await fetchCountryData(c.code);
+    if (live) {
+      countryData[c.code] = live;
+    }
+  });
+
+  await Promise.allSettled(promises);
+  // Re-render with updated data
+  renderCards(countryData);
+  setupGlobalCounter(countryData);
+}
+
+init();
+</script>
+
+</body>
+</html>
